@@ -51,16 +51,9 @@ git clone https://github.com/zengyu199009/virtual-cmo.git
 
 The two scripts only use Python 3 stdlib — no pip installs.
 
-## Pro version
+## More
 
-The GitHub repo is the **Lite version** — fully functional, MIT licensed. The **Pro version ($12 one-time)** adds:
-
-- **Full bilingual EN/ZH marketing plan templates** (board-ready)
-- **Expanded benchmarks** (B2B SaaS / e-commerce / local business / agency)
-- **Campaign debrief & reallocation templates**
-- **Priority updates & support**
-
-👉 **[Buy Pro — $12 one-time](https://pancake.waffo.ai/store/zengyu-ai-skills-9d6ik0c1/product/PROD_6SeuXtngDDmD531R0PDw67?type=onetime&currency=USD)**
+More AI skills for one-person companies and startups: **[skills.alqedge.com](https://skills.alqedge.com)**
 
 ## License
 
