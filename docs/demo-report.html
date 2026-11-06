@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual CMO — Real Output Demo | AlqEdge Skill Store</title>
+<style>
+  :root{
+    --bg:#0f1117; --card:#171a23; --card2:#1d2130; --border:#2a2e3d; --text:#e8eaf0; --muted:#9aa0b0;
+    --accent:#6c5ce7; --green:#00b894; --red:#ff6b6b; --yellow:#fdcb6e; --cyan:#00cec9; --purple:#a29bfe;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+  .topbar{position:sticky;top:0;z-index:50;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .lang-toggle{margin-left:auto;display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px;font-size:12px}
+  .lang-toggle a{color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:6px}
+  .lang-toggle a.active{background:var(--accent);color:#fff;font-weight:700}
+  .logo{font-weight:800;font-size:14px}.logo span{color:var(--accent)}
+  .hero h1{font-size:24px;line-height:1.3;margin-bottom:6px}
+  .hero h1 .en{display:block;font-size:15px;color:var(--accent);font-weight:600;margin-top:4px}
+  .hero .sub{color:var(--muted);font-size:13.5px}
+  .conf{display:inline-flex;align-items:center;gap:6px;background:rgba(0,184,148,.12);border:1px solid var(--green);color:var(--green);border-radius:20px;padding:4px 14px;font-size:13px;margin:12px 0}
+  .bg-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .bg-box b{color:var(--text)}
+  .bg-box .en{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .section{margin:26px 0 12px}
+  .sec-title{font-size:17px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+  .sec-title .en{font-size:12.5px;color:var(--accent);font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:680px){.cards{grid-template-columns:1fr 1fr}}
+  .metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .metric .mv{font-size:21px;font-weight:800;margin:4px 0}
+  .metric .ml{font-size:11px;color:var(--muted)}
+  .metric .ml .en{display:block;color:var(--muted);opacity:.8}
+  .metric .mt{font-size:10.5px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .metric.red{border-color:rgba(255,107,107,.5)} .metric.red .mv{color:var(--red)}
+  .metric.yellow{border-color:rgba(253,203,110,.4)} .metric.yellow .mv{color:var(--yellow)}
+  .metric.green{border-color:rgba(0,184,148,.4)} .metric.green .mv{color:var(--green)}
+  .warn-card{background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.3);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+  .warn-card h4{color:var(--red);font-size:14px;margin-bottom:6px}
+  .warn-card p,.warn-card li{font-size:12.5px;color:var(--muted)}
+  .warn-card li{margin:5px 0 5px 18px}
+  .warn-card li .en{display:block;font-size:11.5px;opacity:.75}
+  .blue-card{background:rgba(0,206,201,.06);border:1px solid rgba(0,206,201,.3);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+  .blue-card h4{color:var(--cyan);font-size:14px;margin-bottom:6px}
+  .blue-card p{font-size:13px;color:var(--muted)}
+  .blue-card p .en{display:block;font-size:12px}
+  .purple-card{background:rgba(108,92,231,.07);border:1px solid rgba(108,92,231,.35);border-radius:12px;padding:16px 18px;margin-bottom:10px}
+  .purple-card h4{color:var(--accent);font-size:14px;margin-bottom:6px}
+  .purple-card p,.purple-card li{font-size:12.5px;color:var(--muted)}
+  .purple-card li{margin:5px 0 5px 18px}
+  .purple-card li .en{display:block;font-size:11.5px;opacity:.75}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:680px){.actions{grid-template-columns:1fr}}
+  .act{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .act .at{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:8px}
+  .act li{font-size:11.5px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);list-style:none}
+  .act li:last-child{border:none}
+  .act li b{color:var(--text)}
+  .act li .en{display:block;font-size:10.5px;opacity:.75}
+  .footer{margin-top:36px;border-top:1px solid var(--border);padding-top:16px;color:var(--muted);font-size:12px;text-align:center}
+  .note{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">📣 Virtual CMO <span>· Real Output Demo</span></div>
+    <div class="lang-toggle" role="group" aria-label="Language"><a href="/virtual-cmo/demo/" class="active">EN</a><a href="/zh/virtual-cmo/demo/">中文</a></div>
+  </div>
+
+  <div class="hero">
+    <h1>Virtual CMO Real Output — Marketing Budget Allocation · Demo Case: IndieSaaS</h1>
+    <p class="sub">This is a real run of the Virtual CMO skill: revenue target → funnel math → channel CAC benchmarks → 3 budget scenarios → channel recommendations. Calculations executed by the built-in Python tool — not simulated.
+    </p>
+    <div class="conf">🔴 Demo case · Real computation</div>
+    <div class="bg-box"><b>Company: IndieSaaS (demo case)</b> One-person SaaS, solo founder + AI agent team. Annual new ARR target $60K · ACV $600/yr · Gross margin 75% · Annual churn 30% · Funnel MQL→close 5%.</div>
+  </div>
+
+  <div class="section"><div class="sec-title">📊 CMO Metrics Dashboard</div></div>
+  <div class="cards">
+    <div class="metric green"><div class="mt">Organic SEO</div><div class="mv">12.5x</div><div class="ml">🟢 LTV:CAC · Scale — improving</div></div>
+    <div class="metric green"><div class="mt">Community</div><div class="mv">10.0x</div><div class="ml">🟢 LTV:CAC · Scale — improving</div></div>
+    <div class="metric green"><div class="mt">Content</div><div class="mv">8.3x</div><div class="ml">🟢 LTV:CAC · Scale — improving</div></div>
+    <div class="metric green"><div class="mt">Google Ads</div><div class="mv">3.6x</div><div class="ml">🟢 LTV:CAC healthy</div></div>
+    <div class="metric yellow"><div class="mt">LinkedIn Ads</div><div class="mv">2.1x</div><div class="ml">🟡 Marginal — declining</div></div>
+    <div class="metric red"><div class="mt">Outbound SDR</div><div class="mv">1.0x</div><div class="ml">🔴 Cut — declining</div></div>
+    <div class="metric yellow"><div class="mt">Blended Payback</div><div class="mv">84-173 mo</div><div class="ml">🔴 All-channels budget breaks unit economics</div></div>
+    <div class="metric yellow"><div class="mt">Funnel Need</div><div class="mv">2,000 MQL</div><div class="ml">🟡 100 customers ÷ 5% close</div></div>
+  </div>
+
+  <div class="section"><div class="sec-title">📐 vs 2026 Benchmarks <span class="en">UnbuiltLab / Sotros / Foundry</span></div></div>
+  <table>
+    <tr><th>Channel</th><th class="num">2026 SMB CAC (median)</th><th class="num">IndieSaaS LTV:CAC</th><th>Verdict</th></tr>
+    <tr><td>Organic SEO</td><td class="num">$120</td><td class="num">12.5x</td><td>🟢 Scale</td></tr>
+    <tr><td>Community</td><td class="num">$150</td><td class="num">10.0x</td><td>🟢 Scale</td></tr>
+    <tr><td>Content</td><td class="num">$180</td><td class="num">8.3x</td><td>🟢 Scale</td></tr>
+    <tr><td>Google Ads</td><td class="num">$420</td><td class="num">3.6x</td><td>🟢 Hold</td></tr>
+    <tr><td>LinkedIn Ads</td><td class="num">$700</td><td class="num">2.1x</td><td>🟡 Reduce</td></tr>
+    <tr><td>Outbound SDR</td><td class="num">$1,500</td><td class="num">1.0x</td><td>🔴 Cut</td></tr>
+  </table>
+  <p class="note">Sources: UnbuiltLab SaaS CAC Benchmarks 2026 · Sotros Infotech 2026 · Foundry CRO 2026. Full table with source links ships in references/marketing-benchmarks-2026.md.</p>
+
+  <div class="section"><div class="sec-title">🚨 Red Flags <span class="en">(auto-triggered)</span></div></div>
+  <div class="warn-card">
+    <h4>🔴 2 red flags fired</h4>
+    <ul>
+      <li><b>$600 ACV can't sustain paid-heavy growth</b> — all-channels budget: LTV:CAC 0.2-0.5x, payback 84-173 months vs 12-month ceiling for solo founders.</li>
+      <li><b>High-CAC channels are declining</b> — LinkedIn $700, Outbound $1,500: marginal LTV:CAC AND worsening trend. Spending here burns cash.</li>
+    </ul>
+  </div>
+
+  <div class="section"><div class="sec-title">📈 Growth Model Projection <span class="en">(script-computed, 12 months)</span></div></div>
+  <table>
+    <tr><th>Model</th><th class="num">Month-12 MRR</th><th class="num">Net Growth</th><th class="num">× Start</th><th>Verdict</th></tr>
+    <tr><td>PLG</td><td class="num">$17.9K</td><td class="num">$7.9K</td><td class="num">1.79x</td><td>🟡 Strong compounding but needs true self-serve</td></tr>
+    <tr><td>Sales-led</td><td class="num">$28.1K</td><td class="num">$18.1K</td><td class="num">2.81x</td><td>🔴 Highest short-term but not sustainable solo</td></tr>
+    <tr><td><b>Community-led</b></td><td class="num">$26.6K</td><td class="num">$16.6K</td><td class="num">2.66x</td><td>🟢 <b>Recommended for solo founders</b> — strongest compounding</td></tr>
+    <tr><td>Hybrid</td><td class="num">$25.8K</td><td class="num">$15.8K</td><td class="num">2.58x</td><td>🟢 Balanced pick</td></tr>
+  </table>
+  <p class="note">Computed by scripts/growth_projector.py --starting-mrr 10000 · Community-led 8%/mo acceleration. Budget allocation run by scripts/budget_allocator.py (LTV:CAC above is its real output).</p>
+
+  <div class="section"><div class="sec-title">✅ Channel Recommendations</div></div>
+  <div class="actions">
+    <div class="act"><div class="at">🟢 SCALE</div><li><b>Organic SEO</b> — 12.5x, improving</li><li><b>Community</b><span class="en">10x, improving</span></li><li><b>Content</b> — 8.3x, improving</li></div>
+    <div class="act"><div class="at">🟡 HOLD</div><li><b>Google Ads</b> — 3.6x, stable</li><li><b>Partnerships</b> — 6.8x, stable</li></div>
+    <div class="act"><div class="at">🔴 CUT</div><li><b>LinkedIn Ads</b> — 2.1x, declining</li><li><b>Outbound SDR</b> — 1.0x, marginal</li></div>
+  </div>
+
+  <div class="footer">
+    <p>Real skill output (2026-10 script run) · Full version includes the complete 2026 marketing benchmark table, both calculators, and bilingual output.</p>
+  </div>
+</div>
+</body>
+</html>
