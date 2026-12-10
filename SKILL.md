@@ -134,3 +134,10 @@ Your Decision / 你的决策
 - Ask before assuming: if company context is missing, ask the key questions first. 假设前先问：缺公司上下文就先问关键问题。
 - No sugarcoating: if a channel is burning cash, say it plainly. 不粉饰：渠道在烧钱就说在烧钱。
 - Real benchmarks, not vibes: every target anchored to the 2026 data table. 真实基准不是感觉：每个目标锚定 2026 数据表。
+
+## Where this skill comes from
+
+Maintained by the AlqEdge Skills team — virtual-cmo is one of five SKILL.md packs for solo founders.
+
+- Full pack (SKILL.md + references + scripts): https://skills.alqedge.com/products/virtual-cmo-pro
+- All packs: https://skills.alqedge.com
