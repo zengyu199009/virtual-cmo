@@ -1,5 +1,13 @@
 # Virtual CMO
 
+> **Install in one line:** `npx skills add zengyu199009/virtual-cmo`
+>
+> **Full pack** (references, scripts, demo report) → [skills.alqedge.com/products/virtual-cmo-pro](https://skills.alqedge.com/products/virtual-cmo-pro)
+>
+> Free Lite version is this repo. The paid pack is for people who want the calculators, the real 2026 baselines and a worked example — not a paywall on the basics.
+
+---
+
 **Marketing leadership for one-person companies and startups — budget allocation, growth projection, and channel strategy grounded in real 2026 benchmarks, not agency hype.**
 
 This skill turns any agent (Claude Code, Cursor, OpenClaw, Codex…) into a CMO-grade marketing analyst: budget allocator across channels, growth projection with unit economics, and channel strategy — backed by **real 2026 marketing benchmark data** with sources, plus zero-dependency Python calculators.
