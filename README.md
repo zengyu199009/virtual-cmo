@@ -65,7 +65,14 @@ Outbound SDR 主动外联         $1.5K     1.0x      10  declining  △ margina
 
 Read that table as a one-person company and the conclusion is uncomfortable: the two channels you can afford (SEO, community, content) are the slow ones, and the two that move fast (LinkedIn, outbound SDR) cost more per customer than that customer is worth to you.
 
-> **Honest note on the budget planner:** the scenario comparison in `budget_allocator.py` assumes you scale every channel to its monthly capacity ceiling, which produces unrealistically large budgets and long payback figures for small targets. Use it for the channel table and the funnel math; treat the three-scenario budget output as an upper bound rather than a recommendation. This is documented rather than hidden because a calculator you cannot trust is worse than no calculator.
+### How to read the budget planner
+
+`budget_allocator.py` prices the customer target against each channel's **annual capacity** — monthly lead capacity × 12 × that channel's own close rate — then fills the cheapest efficient channels first.
+
+Two things the output tells you that a generic "spend 20% on content" rule cannot:
+
+- **Whether the target is reachable at all.** If every channel is at capacity and you are still short, the report says so: `79/250 customers (32%) — short 171, ARR reaches $94.8K`. That is the moment to add a channel, raise conversion, or lower the target — not to keep buying ads.
+- **Why the conservative scenario is not always the cheapest.** At 70% capacity you exhaust the low-CAC channels sooner and get pushed into expensive ones, so blended CAC rises. The planner shows it rather than hiding it.
 
 ## What it handles
 
