@@ -115,4 +115,8 @@ Twelve months spent on the wrong growth model is the expensive version of this m
 
 **[⭐ Star this repo](https://github.com/zengyu199009/virtual-cmo)** · [Paid pack](https://skills.alqedge.com/products/virtual-cmo-pro/) · [More skills](https://skills.alqedge.com/)
 
+## Credits
+
+The role structure and output format are inspired by `c-level-advisor` from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) (MIT, © 2025 Alireza Rezvani). Everything in this repo — the text, the 2026 benchmark table, both calculators — is independently rewritten for one-person companies. The upstream pack targets scaling teams, where CAC runs $1.8K–6.2K; that assumption is useless at a one-person scale, which is why this version exists.
+
 MIT licensed. Built by one person, [@zengyu199009](https://github.com/zengyu199009).
