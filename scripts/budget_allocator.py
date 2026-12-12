@@ -99,57 +99,77 @@ def channel_score(ltv: float, ch: Channel) -> float:
 
 def allocate(
     channels: list[Channel],
-    total_mqls: int,
+    target_customers: float,
     ltv: float,
-    multiplier: float = 1.0,
-) -> tuple[dict[str, int], dict[str, float]]:
-    """Allocate MQL targets to channels by efficiency, then compute budgets.
-    按效率给渠道分配线索目标，再算预算。"""
+    capacity_multiplier: float = 1.0,
+) -> tuple[dict[str, float], dict[str, float], float]:
+    """Allocate the CUSTOMER target across channels by efficiency, then price it.
+
+    按获客效率把「客户目标」分配到各渠道，再算预算。
+
+    关键口径（旧版在这三点上是错的，导致预算虚高十几倍）：
+      1. 渠道年度客户产能 = 月线索产能 × 12 × 产能倍率 × **该渠道自己的**线索成交率。
+         用线索数直接乘「每客户 CAC」会把预算多乘一个 1/转化率。
+      2. 预算 = **客户数** × 该渠道 CAC（不是线索数 × CAC）。
+      3. 目标超出全部渠道产能时，返回缺口，让调用方明确告知，而不是默默少完成。
+
+    Returns (customers_by_channel, budget_by_channel, uncovered_customers).
+    """
     ranked = sorted(channels, key=lambda c: channel_score(ltv, c), reverse=True)
-    remaining = total_mqls
-    mql_map: dict[str, int] = {}
+    remaining = float(target_customers)
+    cust_map: dict[str, float] = {}
     budget_map: dict[str, float] = {}
 
     for ch in ranked:
         if remaining <= 0:
-            mql_map[ch.name] = 0
+            cust_map[ch.name] = 0.0
             budget_map[ch.name] = 0.0
             continue
-        capacity = int(ch.max_mqls_per_month * 12 * multiplier)
-        alloc = min(remaining, capacity)
-        mql_map[ch.name] = alloc
+        # 12 个月产能 × 倍率 × 该渠道成交率 = 一年最多能成交多少个客户
+        annual_customer_capacity = ch.max_mqls_per_month * 12 * capacity_multiplier * ch.mql_to_close
+        alloc = min(remaining, annual_customer_capacity)
+        cust_map[ch.name] = alloc
         budget_map[ch.name] = alloc * ch.cac
         remaining -= alloc
 
-    return mql_map, budget_map
+    return cust_map, budget_map, max(0.0, remaining)
 
 
 def build_scenario(
     name: str,
     channels: list[Channel],
-    total_mqls: int,
+    target_customers: int,
     ltv: float,
-    multiplier: float,
-    mql_to_close: float,
+    capacity_multiplier: float,
+    margin: float,
     asp: float,
     notes: list[str],
 ) -> dict:
-    mql_map, budget_map = allocate(channels, total_mqls, ltv, multiplier)
+    cust_map, budget_map, shortage = allocate(channels, target_customers, ltv, capacity_multiplier)
+    customers = int(round(sum(cust_map.values())))
     total_budget = sum(budget_map.values())
-    total_mqls_allocated = sum(mql_map.values())
-    customers = math.floor(total_mqls_allocated * mql_to_close)
     projected_arr = customers * asp
     blended_cac = total_budget / customers if customers > 0 else 0.0
     blended_ratio = ltv_to_cac_ratio(ltv, blended_cac)
-    monthly_gross_margin = asp / 12 * 0.75  # 月客单价 × 毛利率
+    # 回本周期用传入的真实毛利率，不要写死
+    monthly_gross_margin = asp / 12 * margin
     blended_payback = blended_cac / max(monthly_gross_margin, 0.01)
+
+    notes = list(notes)
+    if shortage > 0.5:
+        notes.append(
+            f"⚠ 产能不足：全年各渠道最多成交 {customers} 个客户，目标缺 {shortage:.0f} 个"
+            f"（需要加渠道、提高转化率，或下调目标）"
+        )
 
     return {
         "name": name,
         "total_budget": total_budget,
-        "channel_mqls": mql_map,
+        "channel_customers": cust_map,
         "channel_budgets": budget_map,
         "customers": customers,
+        "target_customers": target_customers,
+        "shortage": shortage,
         "projected_arr": projected_arr,
         "blended_cac": blended_cac,
         "blended_ratio": blended_ratio,
@@ -217,6 +237,22 @@ def report(channels: list[Channel], ltv: float, target_arr: float, asp: float,
               f"{fmt_money(s['projected_arr']):>10} {fmt_money(s['blended_cac']):>12} "
               f"{fmt_ratio(s['blended_ratio']):>8} {s['blended_payback']:>8.1f}mo")
 
+    # 达成情况：目标能不能被这些渠道吃下来
+    # Fulfilment: can the channels actually deliver the target?
+    print("\n  达成情况 / Fulfilment:")
+    for s in scenarios:
+        pct = (s["customers"] / s["target_customers"] * 100) if s["target_customers"] else 0
+        if s["shortage"] > 0.5:
+            print(f"    {s['name']:<14} {s['customers']}/{s['target_customers']} 客户 ({pct:.0f}%) "
+                  f"— ⚠️ 缺 {s['shortage']:.0f} 个客户，ARR 只到 {fmt_money(s['projected_arr'])}")
+        else:
+            print(f"    {s['name']:<14} {s['customers']}/{s['target_customers']} 客户 ({pct:.0f}%) — ✅ 达标")
+    if any(s["shortage"] > 0.5 for s in scenarios):
+        print("\n  ⚠️ 有档位达不到目标：说明按 2026 基准产能，这些渠道一年吃不下你的目标。")
+        print("     三选一：加渠道 / 提高转化率 / 下调目标。不要只看预算数字。")
+    print("\n  说明：保守档（产能只跑 70%）用尽低成本渠道后会转向更贵的渠道，")
+    print("        所以预算不一定最低——这是产能约束的真实结果，不是算错。")
+
     print_header("Recommendations / 渠道建议")
     scale = [c for c in channels if channel_score(ltv, c) >= 1.5 and c.trend in ("improving", "stable")]
     cut = [c for c in channels if ltv_to_cac_ratio(ltv, c.cac) < 2 or c.trend == "declining"]
@@ -267,16 +303,16 @@ def main() -> None:
     global scenarios
     scenarios = [
         build_scenario(
-            "Conservative 保守", channels, total_mqls, ltv, 0.7, args.mql_close, args.asp,
-            ["只投最低 CAC 渠道，可能只完成 70% 目标", "适合资金紧张或跑道短的公司"],
+            "Conservative 保守", channels, customers, ltv, 0.7, args.margin, args.asp,
+            ["渠道产能只跑到 70%（保留时间缓冲）", "适合资金紧张或跑道短的公司"],
         ),
         build_scenario(
-            "Moderate 适中", channels, total_mqls, ltv, 1.0, args.mql_close, args.asp,
-            ["效率优先但保证满目标，推荐基线", "每季度按实际数据复盘"],
+            "Moderate 适中", channels, customers, ltv, 1.0, args.margin, args.asp,
+            ["渠道产能跑到正常上限，推荐基线", "每季度按实际数据复盘"],
         ),
         build_scenario(
-            "Aggressive 激进", channels, total_mqls, ltv, 1.4, args.mql_close, args.asp,
-            ["所有渠道推到容量上限", "需要 12+ 个月跑道支撑回本周期"],
+            "Aggressive 激进", channels, customers, ltv, 1.4, args.margin, args.asp,
+            ["渠道产能超常发挥 140%（需要额外投入与运气）", "需要 12+ 个月跑道支撑回本周期"],
         ),
     ]
 
