@@ -135,9 +135,8 @@ Your Decision / 你的决策
 - No sugarcoating: if a channel is burning cash, say it plainly. 不粉饰：渠道在烧钱就说在烧钱。
 - Real benchmarks, not vibes: every target anchored to the 2026 data table. 真实基准不是感觉：每个目标锚定 2026 数据表。
 
-## Where this skill comes from
+## Origins / 来源说明
 
-Maintained by the AlqEdge Skills team — virtual-cmo is one of five SKILL.md packs for solo founders.
+The structure of this skill — role definition, metrics dashboard, red-flag triggers, output format — draws on `c-level-advisor` from [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) (MIT, © 2025 Alireza Rezvani). All content, benchmark data and calculators in this pack are independently rewritten for one-person companies. The upstream pack targets scaling teams (CAC in the $1.8K–6.2K range), which does not apply at a one-person scale — that is exactly why this version exists.
 
-- Full pack (SKILL.md + references + scripts): https://skills.alqedge.com/products/virtual-cmo-pro
-- All packs: https://skills.alqedge.com
+本技能的结构（角色定义、指标仪表盘、红色警报触发、输出格式）参考了 `c-level-advisor` 子包（MIT 协议，© 2025 Alireza Rezvani）。本包全部内容、基准数据与计算器均为面向一人公司的独立重写。原版面向成长期团队，获客成本在 $1.8K–6.2K 区间，不适用于一人公司——这正是这个版本存在的原因。
